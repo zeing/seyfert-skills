@@ -25,6 +25,8 @@ Out of scope for this skill (point the user at the docs instead): HTTP interacti
 
 ### Step 1 - Inventory (read-only)
 
+Use the “At a glance” table in Seyfert’s [Coming from discord.js](https://seyfert.dev/docs/learn/tips/coming-from-discordjs) guide to identify the main API surfaces to inventory.
+
 Collect facts; do not ask the human for anything you can grep. Fill the "Inventory" section of the plan template (`assets/migration-plan-template.md`).
 
 - Runtime and build: Node vs Bun, `tsc` emit vs no-build, `tsconfig` (`moduleResolution`, `paths`, `verbatimModuleSyntax`), TypeScript version, lint/format tools.
@@ -86,7 +88,7 @@ Create a branch (e.g. `migrate/seyfert`). Phases in order, each one gated:
 5. **Components** - collectors and `ComponentCommand`s per C5; global customId routers are removed. → `references/components.md`
 6. **Builders and remaining discord.js calls** - embeds, rows, attachments, cache access. → `references/builders.md`, `references/cache-and-fetch.md`
 7. **REST / webhooks / jobs** - per C7. → `references/rest-webhooks.md`
-8. **Remove discord.js** - give every package from the inventory its replacement (`references/packages.md`), then uninstall `discord.js`, `@discordjs/*` and `discord-api-types`. Then `rg "discord\.js"` must return nothing in `src`. Keep `discord-api-types` only if code still imports it directly; Seyfert re-exports API types from `seyfert/lib/types`.
+8. **Remove discord.js** - give every package from the inventory its replacement (`references/packages.md`), then uninstall `discord.js`, `@discordjs/*` and `discord-api-types`. Then `rg "discord\.js"` must return nothing in `src`. Keep `discord-api-types` only if code still imports it directly. Import Seyfert’s re-exported Discord API types from `seyfert`.
 
 Per-phase rule: Large phases (events, commands, builders) may be split into batches, but the gate still applies per batch.
 

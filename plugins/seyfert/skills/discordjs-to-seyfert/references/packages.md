@@ -27,7 +27,7 @@ Record each package in `SEYFERT_MIGRATION.md` → phase 8 with its replacement.
 | `@discordjs/ws` | built into the Seyfert client (`client.gateway`) | standalone gateway use is out of scope |
 | `@discordjs/voice` | out of scope (checkpoint C8) | Seyfert has no built-in voice |
 | `@discordjs/util`, `@discordjs/rest` helpers (`makeURLSearchParams`) | `URLSearchParams` / proxy `query` option | |
-| `discord-api-types` (`/v10`) | `seyfert/lib/types` | same names (`APIEmbed`, `RESTPost…`, `ButtonStyle`, `PermissionFlagsBits`, …). Remove the direct dependency. |
+| `discord-api-types` (`/v10`) | `seyfert` | same names (`APIEmbed`, `RESTPost…`, `ButtonStyle`, `PermissionFlagsBits`, …). Remove the direct dependency. |
 
 ## Transitive packages
 

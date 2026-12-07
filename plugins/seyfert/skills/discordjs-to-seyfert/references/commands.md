@@ -44,7 +44,7 @@ export default class WarnCommand extends Command {
 | `interaction.guildId` / `channelId` | `ctx.guildId` / `ctx.channelId` |
 | `interaction.guild` | `await ctx.guild()` (REST/flow) or `ctx.guild('cache')` |
 | `message` (prefix) | `ctx.message` (needs `InternalOptions.withPrefix: true`; `undefined` for slash) |
-| `{ ephemeral: true }` | `{ flags: MessageFlags.Ephemeral }` (`MessageFlags` from `seyfert/lib/types`) |
+| `{ ephemeral: true }` | `{ flags: MessageFlags.Ephemeral }` (`MessageFlags` from `seyfert`) |
 
 Message bodies use API snake_case (`allowed_mentions`, `message_reference`), and builders go in as-is (`embeds: [new Embed()]`).
 

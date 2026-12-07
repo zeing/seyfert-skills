@@ -1,6 +1,6 @@
 # Builders
 
-All of these come from `'seyfert'`. Enums (`ButtonStyle`, `MessageFlags`, `TextInputStyle`, `ChannelType`, ...) come from `'seyfert/lib/types'`.
+Import builders and enums such as `ButtonStyle`, `MessageFlags`, `TextInputStyle`, and `ChannelType` from `seyfert`.
 
 | discord.js | Seyfert | Notes |
 |---|---|---|
@@ -14,7 +14,7 @@ All of these come from `'seyfert'`. Enums (`ButtonStyle`, `MessageFlags`, `TextI
 | `ContainerBuilder`, `TextDisplayBuilder`, `SectionBuilder`, `SeparatorBuilder`, `MediaGalleryBuilder`, `ThumbnailBuilder`, `FileBuilder` | `Container`, `TextDisplay`, `Section`, `Separator`, `MediaGallery`, `Thumbnail`, `File` | Components v2: needs `flags: MessageFlags.IsComponentsV2`. Media items are `{ url }`. |
 | `PollBuilder` | `Poll` | |
 | `ButtonBuilder.from(component)` / `ActionRowBuilder.from(row)` | `fromComponent(apiComponent)` | Used to rebuild a received message's components (for example to disable them) |
-| `PermissionFlagsBits.X` | the string `'X'` (`PermissionStrings`), or `PermissionFlagsBits` from `seyfert/lib/types` for bitfield math | |
+| `PermissionFlagsBits.X` | the string `'X'` (`PermissionStrings`), or `PermissionFlagsBits` from `seyfert` for bitfield math | |
 | `Colors.Red` / `resolveColor` | `EmbedColors.Red`, or the number or hex string to `setColor` | |
 | `time(date, 'R')`, `userMention`, `roleMention`, `channelMention` | `Formatter.timestamp(date, TimestampStyle.RelativeTime)`, or the template strings `<@id>` `<@&id>` `<#id>` | |
 | `Collection` | `Collection` from `'seyfert'` (Map subclass), or a plain `Map` | |

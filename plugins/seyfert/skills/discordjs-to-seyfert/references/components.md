@@ -70,8 +70,7 @@ export default class RolePanelButton extends ComponentCommand {
 ## Modals
 
 ```ts
-import { Label, Modal, TextInput } from 'seyfert'
-import { TextInputStyle } from 'seyfert/lib/types'
+import { Label, Modal, TextInput, TextInputStyle } from 'seyfert'
 
 const modal = new Modal()
   .setCustomId('feedback')

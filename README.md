@@ -66,6 +66,8 @@ The `.claude-plugin/` manifests only matter to Claude Code. Other tools ignore t
 
 ## Usage
 
+See Seyfert’s [Coming from discord.js](https://seyfert.dev/docs/learn/tips/coming-from-discordjs) guide for an overview of how the APIs map.
+
 In the bot repository, ask: *"Migrate this bot from discord.js to Seyfert"*. The skill will:
 
 1. inventory discord.js usage (read-only)
