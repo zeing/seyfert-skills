@@ -106,6 +106,8 @@ client.setServices({ handleCommand: PositionalHandleCommand })
   - The string returned for an option is still raw, so it is the place for any quoting rules the old bot had.
 - When a command took a free-form `args: string[]` and did its own parsing, the least invasive port is a single last string option (`args`), then `ctx.options.args?.split(' ') ?? []` inside `run`. Ask at C3 whether to do this or to model real options.
 - Slash commands and prefix commands share the class. A prefix-only command must have `ignore: IgnoreCommand.Slash`, or registration will try to upload it.
+- Options with `choices` are validated on prefix commands too by `argsOptionsParser` (failures go to `onOptionsError`). Custom option transforms/validation can live in `value({ value }, ok: OKFunction<T>, fail)` (explicitly type `ok` so `ctx.options` stays typed).
+- Register `commands.defaults` (`onRunError`, `onOptionsError`, `onMiddlewaresError`) in client setup instead of repeating `try/catch` in every command. In `onMiddlewaresError`, check `'interaction' in ctx && ctx.interaction` to apply `MessageFlags.Ephemeral` only for interactions.
 
 ## Permissions (checkpoint C4)
 
@@ -125,19 +127,26 @@ The official plugin is `@slipher/cooldown` (2.x for Seyfert 6). It does not need
 import { cooldown } from '@slipher/cooldown'
 import { Client, definePlugins } from 'seyfert'
 
-const plugins = definePlugins(cooldown({ middleware: true }))
+const plugins = definePlugins(
+  cooldown({
+    middleware: {
+      global: true,
+      message: (result: CooldownResult) => `Wait **${result.remainingMs}ms** before using this again`,
+    },
+  })
+)
 export const client = new Client({ plugins })
 declare module 'seyfert' { interface SeyfertRegistry { plugins: typeof plugins } }
 ```
 
 ```ts
 import { Cooldown } from '@slipher/cooldown'
-import { Middlewares } from 'seyfert'
 
-@Cooldown.user(5_000) // also .guild / .channel / .global / .custom(resolver, ms)
-@Middlewares(['cooldown'])
+@Cooldown.user(5_000) // also .guild / .channel / .global / .custom(resolver, ms); no @Middlewares(['cooldown']) needed when global: true
 export default class X extends Command { /* ... */ }
 ```
+
+For custom `@Middlewares([...])`, augment `SeyfertRegistry['middlewares']` in one central file (to avoid `TS2717` conflicts), and call `stop()` with no arguments when a middleware should fail silently or has already sent its own reply.
 
 A command with no cooldown before must stay without one. Record any cooldown changes as decisions.
 

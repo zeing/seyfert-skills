@@ -41,6 +41,7 @@ The name is the gateway dispatch name in camelCase (`MESSAGE_REACTION_ADD` → `
 | `GuildMemberRemove` | `guildMemberRemove` | cached member **or** `{ user, guildId }`-like raw object |
 | `GuildMemberUpdate` | `guildMemberUpdate` | `[member, old?]` tuple |
 | `GuildUpdate` | `guildUpdate` | `[guild, old?]` tuple |
+| `GuildDelete` | `guildDelete` | `GuildStructure<'cached'> \| APIUnavailableGuild` (narrow with `if (guild.unavailable \|\| !('name' in guild)) return` since `unavailable` is `boolean \| undefined`) |
 | `ThreadUpdate` | `threadUpdate` | `[thread, old?]` tuple |
 | `ChannelUpdate` | `channelUpdate` | `[channel, old?]` tuple |
 

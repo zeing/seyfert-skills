@@ -1,6 +1,6 @@
 # Gotchas: differences that fail silently
 
-Read this before migrating and again before hand-over. Each item was checked in Seyfert 6.0.0 source unless marked.
+Read this before migrating and again before hand-over. Each item was checked in Seyfert 6.0.0–6.1.0 source unless marked.
 
 ## Startup and loading
 1. **`ready` ≠ `ClientReady`.** `ready` fires per shard before guilds arrive. Use `botReady` with `once: true`.
@@ -43,7 +43,7 @@ Read this before migrating and again before hand-over. Each item was checked in 
 ## Found while migrating a real bot (Seyfert 6.0.0)
 29. **The client's `allowedMentions` is applied to every body Seyfert builds**, including `client.webhooks.writeMessage` and `messages.write` (`transformMessageBody`). A discord.js `WebhookClient` had no client defaults. Set `allowed_mentions` explicitly on webhook sends to keep the old pings.
 30. **There is no reaction collector** (`awaitReactions`/`createReactionCollector`). Keep a small waiter registry that your `messageReactionAdd` event feeds *before* any event-level filtering. discord.js collectors saw every reaction.
-31. `messageUpdate`'s first tuple item is typed `OmitInsert<MessageStructure, 'tts', …>`. It is a `Message` at runtime, so cast it once in the event (`as unknown as MessageStructure`).
+31. `messageUpdate`'s first tuple item is typed `OmitInsert<MessageStructure, 'tts', …>`. It is a `Message` at runtime, so narrow with `if (!(message instanceof Message)) return` instead of casting.
 32. Discord still sends the deprecated message `interaction` field (`name`, `user`), and Seyfert copies it onto the structure, but its types omit it. Read it through one typed accessor.
 33. Threads: discord.js `thread.locked` / `thread.archived` become `thread.threadMetadata?.locked` / `.archived`.
 34. `StringSelectMenu.setValuesLength({ max })` also sets `min` to `undefined`. Port `setMaxValues(n)` as `setValuesLength({ min: menu.data.min_values, max: n })`.
@@ -57,7 +57,7 @@ Read this before migrating and again before hand-over. Each item was checked in 
 41. Interaction methods take flags/booleans, not discord.js option objects: `interaction.deferReply({ flags: Ephemeral })` → `interaction.deferReply(MessageFlags.Ephemeral)`; `CommandContext` / `ComponentContext` take `deferReply(true)`. `ComponentContext` has no `editResponse`: use `editOrReply`.
 42. Raw select options (`addOption({ label, value, emoji: '<:name:id>' })` objects) are sent as-is, so emoji strings are not parsed like discord.js did. Parse to `{ id, name }` first, and skip `setEmoji('')` (it throws).
 43. With `strictNullChecks: false` (common in old discord.js repos), `ctx.options` collapses to `never`. Read options through one cast (`ctx.options as { args?: string }`), not per access.
-44. `@slipher/cooldown`: object options of `@Middlewares` lose typing. To print the old cooldown text, call `client.cooldown.check({ name: ctx.fullCommandName, target, guildId })` in `onMiddlewaresError`. Use the **full** name: for subcommands, `ctx.command.name` does not resolve the parent's bucket.
+44. `@slipher/cooldown`: object options of `@Middlewares` lose typing. To customize the cooldown reply without manual lookups, pass `cooldown({ middleware: { global: true, message: (result: CooldownResult, ctx) => ... } })` (with `global: true`, commands only need `@Cooldown.*(...)`). If you still look up buckets manually in `onMiddlewaresError`, call `client.cooldown.check({ name: ctx.fullCommandName, target, guildId })` using the **full** name (for subcommands, `ctx.command.name` does not resolve the parent's bucket).
 45. Roles: discord.js `roles.create({ position })` is a create **plus** `setPosition`, since the API ignores `position` on create. Port it as `client.roles.create` then `client.roles.editPositions`. `role.hexColor` / `role.iconURL()` have no Seyfert getters, and an icon URL must be sent as a data URI (`data:image/png;base64,…`).
 46. Editing a permission overwrite with `PUT .../permissions/:id` replaces it. discord.js `permissionOverwrites.edit` merged the new value into the existing allow/deny bits, so read and merge before the PUT.
 47. **Removing `discord.js` removes its transitive packages.** Code importing `lodash`, `undici` or `ws` that only resolved through discord.js breaks at runtime, not in `tsc` when types come from elsewhere. Before uninstalling, list bare imports that are not in `package.json`.
@@ -65,6 +65,10 @@ Read this before migrating and again before hand-over. Each item was checked in 
 49. A shell `&&` chain that greps for a just-written line stops silently when the formatter has re-wrapped it, so later files are never written and `tsc` still passes. Confirm new files exist in the load check (count commands and components).
 
 50. **Guild commands registered by hand must carry `guildId`.** An interaction from a guild-registered command has `guild_id`, and `HandleCommand.getCommand` then only matches commands whose `guildId` includes that guild. If you POST commands per guild yourself (instead of `@Declare({ guildId })` + `uploadCommands`), set `command.guildId = [guildId]` too, or every subcommand logs `undefined <sub> command does not have 'run' callback` and Discord shows "The application did not respond". Set it after `toJSON()` if the POST body must not change. Typecheck and load check cannot catch this: only a real interaction does.
+51. **`Guild` constructor resets `memberCount` unless `joined_at` is present (6.1.0).** `Guild` declares ES class fields (`joinedAt`, `memberCount`, `large`, `unavailable`) that overwrite properties copied by `super(client, data)` unless `'joined_at' in data`. Custom cache `encode` hooks must preserve `joined_at` on Gateway guilds; REST `guilds.fetch(id, { query: { with_counts: true } })` omits `joined_at` and populates `approximateMemberCount` instead, so read `guild.memberCount ?? guild.approximateMemberCount ?? 0`. Note also that `GuildShorter.raw` bypasses cache whenever `with_counts: true` is set.
+52. **`createComponentCollector` is first-match-wins (`.find`), unlike `ComponentCommand`.** Register narrower `collector.run(pattern, ...)` routes before broader prefixes, or the broader prefix shadows them.
+53. **`SeyfertRegistry['middlewares']` & silent `stop()`.** Augment `SeyfertRegistry['middlewares']` in one central file rather than per middleware file to avoid `TS2717` property conflicts. Call `stop()` with no arguments to skip `commands.defaults.onMiddlewaresError` (useful for silent guards or middlewares that send their own reply).
+54. **Option `value` callbacks require `OKFunction<T>`.** In `createUserOption({ value: ({ value }, ok: OKFunction<UserStructure>, fail) => ... })`, leaving `ok` untyped collapses `ctx.options.<name>` to `any`. Options with `choices` are already validated for prefix commands by `argsOptionsParser` and routed to `onOptionsError`.
 
 ## Runtime
 27. Verified working: Bun 1.4 + TypeScript 7.0 (native) typecheck with `moduleResolution: Bundler` and `locations.base: 'src'`. For Node + `tsc` emit, set `base: 'dist'` and make sure `seyfert.config.mjs` is resolvable from the cwd.

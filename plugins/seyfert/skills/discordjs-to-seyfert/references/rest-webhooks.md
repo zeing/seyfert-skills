@@ -23,6 +23,7 @@ Bodies and queries are API snake_case. You can pass `reason` on proxy calls wher
 | `user.send(x)` / `createDM` + post | `client.users.write(userId, x)` (or `client.users.createDM(userId)`) |
 | `channel.threads.create(...)` / `message.startThread(...)` | `client.threads.create(channelId, body)` / `client.channels.thread(channelId, body)`. For a thread on a message use `client.proxy.channels(channelId).messages(messageId).threads.post({ body })` |
 | `thread.setLocked(true)` / `setArchived` | `client.threads.lock(threadId, true)` / `client.threads.edit(threadId, { archived: true })` |
+| `thread.members.fetch()` | `client.threads.listMembers(threadId, { with_member: true, limit, after })` |
 | `guild.channels.fetchActiveThreads()` | `client.threads.listGuildActive(guildId)` |
 | `role.edit(x)` / `guild.roles.create(x)` | `client.roles.edit(guildId, roleId, x)` / `client.roles.create(guildId, x)` |
 | `channel.permissionOverwrites.edit(...)` | `client.channels.editOverwrite(channelId, overwriteId, body)` |
@@ -48,6 +49,7 @@ await client.webhooks.editMessage(id, token, { messageId, body: { content } })
 - A `WebhookClient({ url })` becomes `id` and `token` parsed from the URL (`/webhooks/<id>/<token>`). Keep the parsing in one helper.
 - `threadId` → `query.thread_id`; `avatarURL` → `avatar_url`; files → `body.files`.
 - Webhook calls need only REST. Modules that send webhooks at boot can run after `client.start()` (see `lifecycle.md`).
+- `client.webhooks.writeMessage` and `editMessage` accept `Embed` and `ActionRow` builders directly (`MessageWebhookMethodWriteParams['body']`), so `.toJSON()` is unnecessary.
 
 ## Jobs and queues (cron, BullMQ, setInterval)
 

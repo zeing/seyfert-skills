@@ -38,6 +38,7 @@ collector.run(/^page-\d+$/, async (i) => { /* ... */ })
 - `awaitMessageComponent({ filter, time })` → `const i = await collector.waitFor('confirm', 30_000)` (resolves `null` on timeout).
 - `collector.stop(reason)` and `collector.resetTimeouts()` exist. There is no `collected` collection. Keep your own counter if the code used `collected.size`.
 - Only **one** collector per message is tracked (keyed by message id). Merge discord.js code that attached two collectors to the same message.
+- `collector.run(...)` uses `.find(...)` (first match wins), unlike `ComponentCommand`. Register narrower patterns before broader prefixes so they are not shadowed.
 - Interaction methods inside `run`: `i.update(body)`, `i.deferUpdate()`, `i.write(body)`, `i.deferReply()`, `i.editOrReply(body)`, `i.followup(body)`, `i.modal(modal)`. Check select values with `i.isStringSelectMenu() && i.values`.
 
 ## ComponentCommand port (replaces global customId routers)

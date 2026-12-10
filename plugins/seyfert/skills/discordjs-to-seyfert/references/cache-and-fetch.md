@@ -35,6 +35,7 @@ client.setServices({
 Ask at C6:
 - Does any handler compare an old message with the new one (`messageUpdate`)? Then keep `messages` and choose an `expire` at least as long as the longest edit window the code cares about.
 - Does any feature need `presences`?
+- If writing a custom `LimitedMemoryAdapter` `encode` hook to trim cached payloads, keep `guild_id` (used for guild-scoped indexing), handle `overwrites` arriving as arrays, and preserve `joined_at` on guilds (the `Guild` constructor resets `memberCount` to `undefined` without `'joined_at' in data`).
 
 ## `.cache` replacements
 
@@ -54,7 +55,8 @@ Ask at C6:
 | `guild.members.fetch({ user: ids })` (bulk by IDs over the gateway) | `await client.gateway.get(shardId)!.requestGuildMember({ guild_id, user_ids: ids, limit: 0 })` → `{ members: APIGuildMember[] }` (raw), or loop `client.members.fetch` (REST, 1 call per ID) |
 | `guild.members.fetch()` (all members) | `client.members.list(guildId, { limit: 1000, after }, { force: true })` paginated, or `requestGuildMember({ guild_id, query: '', limit: 0 })` on the gateway |
 
-- `fetch(..., force = true)` skips the cache. `list`/`search` take `{ force: true }` to skip the cache and `{ cacheQuery: false }` to skip cache-side pagination.
+- `fetch(..., force = true)` skips the cache; `message.fetch()` and `client.channels.fetch(id)` already check cache first by default, and `client.messages.purge` / `delete` already evict `cache.messages` natively. `list`/`search` take `{ force: true }` to skip the cache and `{ cacheQuery: false }` to skip cache-side pagination.
+- `GuildShorter.raw` skips the cache whenever `{ query: { with_counts: true } }` is passed; check `client.cache.guilds?.get(id)` first if cache hits matter, and read `guild.memberCount ?? guild.approximateMemberCount ?? 0` (REST `with_counts: true` omits `joined_at`, leaving `memberCount` as `undefined`).
 - **A cache-first `list` can be partial.** When the cache already has *some* members, `members.list` answers from the cache by default. Use `force: true` when the logic needs completeness (role sweeps, cleanup jobs).
 - Ask at C9 when the old `fetch({ user: ids, time })` had a timeout: is the timeout behavior part of the logic, or only a safety net?
 - Fetching a guild's shard ID for `requestGuildMember`: single-shard bots use `0`. Otherwise compute it with `client.gateway.calculateShardId(guildId)`. Check that method exists in the installed version.
